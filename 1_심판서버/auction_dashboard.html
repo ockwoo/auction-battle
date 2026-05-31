@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>부동산 AI 경매 배틀</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#060b14;--sf:#0b1626;--sf2:#111f35;--sf3:#172840;--bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.15);--ac:#3b82f6;--ac2:#06b6d4;--gold:#f59e0b;--grn:#10b981;--red:#ef4444;--pur:#8b5cf6;--mu:#475569;--mu2:#64748b;--tx:#e2e8f0}
+body{background:var(--bg);color:var(--tx);font-family:'Noto Sans KR',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.hdr{height:46px;background:rgba(11,22,38,.98);border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:8px;padding:0 14px;flex-shrink:0}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--ac2)}
+.logo b{color:var(--gold)}
+.pill{border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700}
+.pp{background:rgba(245,158,11,.2);color:var(--gold);border:1px solid rgba(245,158,11,.4)}
+.pm{background:rgba(6,182,212,.15);color:var(--ac2);border:1px solid rgba(6,182,212,.3)}
+.ps{border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700}
+.sw{background:rgba(100,116,139,.2);color:var(--mu2);border:1px solid var(--mu)}
+.sb{background:rgba(16,185,129,.15);color:var(--grn);border:1px solid rgba(16,185,129,.4);animation:blink 1s infinite}
+.sr{background:rgba(59,130,246,.15);color:var(--ac);border:1px solid rgba(59,130,246,.4)}
+.sd{background:rgba(245,158,11,.2);color:var(--gold);border:1px solid rgba(245,158,11,.4)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.kb{border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;display:none;max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kg{background:rgba(245,158,11,.15);color:var(--gold);border:1px solid rgba(245,158,11,.35)}
+.kr{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.35)}
+.kb2{background:rgba(59,130,246,.15);color:var(--ac);border:1px solid rgba(59,130,246,.35)}
+.tmr{margin-left:auto;font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--ac2);letter-spacing:2px}
+.tmr.urg{color:var(--red)}
+.conn{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--mu2)}
+.dot{width:8px;height:8px;border-radius:50%}
+.don{background:var(--grn)}.doff{background:var(--red);animation:blink 1s infinite}
+.bnr{display:none;text-align:center;padding:6px;font-size:12px;font-weight:700;flex-shrink:0}
+.bnr.show{display:block}
+.bg{background:rgba(245,158,11,.12);border-bottom:1px solid rgba(245,158,11,.3);color:var(--gold)}
+.br2{background:rgba(239,68,68,.12);border-bottom:1px solid rgba(239,68,68,.3);color:var(--red)}
+.bb2{background:rgba(59,130,246,.12);border-bottom:1px solid rgba(59,130,246,.3);color:var(--ac)}
+.main{flex:1;display:grid;grid-template-columns:230px 1fr;grid-template-rows:1fr 220px;gap:5px;padding:5px;min-height:0}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;overflow:hidden;min-height:0}
+.ch{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--bd);padding-bottom:5px;flex-shrink:0}
+.ci{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.cib{background:rgba(59,130,246,.2)}.cig{background:rgba(16,185,129,.2)}.cio{background:rgba(245,158,11,.2)}.cic{background:rgba(6,182,212,.2)}
+.ct{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu2)}
+.an{font-size:13px;font-weight:700;color:var(--ac2);line-height:1.3}
+.as{font-size:9px;color:var(--mu2);margin-bottom:2px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:1;overflow-y:auto;min-height:0}
+.pi{background:var(--sf2);border:1px solid var(--bd);border-radius:5px;padding:3px 6px}
+.pl{font-size:8px;color:var(--mu);margin-bottom:1px}
+.pv{font-size:10px;color:var(--tx)}
+.pv.price{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--gold);font-weight:700}
+.pv.up{color:var(--grn)}.pv.dn{color:var(--red)}.pv.hi{color:var(--ac2)}
+.pf{grid-column:1/-1}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:4px;flex:1;min-height:0;overflow:hidden}
+.seat{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;display:flex;flex-direction:column;align-items:center;padding:5px 4px;gap:2px;cursor:pointer;transition:border-color .2s,background .2s;position:relative;overflow:hidden;min-height:0}
+.seat:hover{background:var(--sf3)}
+.seat.act{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.5)}
+.seat.win{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.6);animation:wp .6s ease-in-out 3}
+.seat.dim{opacity:.3}
+@keyframes wp{0%,100%{box-shadow:0 0 6px rgba(245,158,11,.2)}50%{box-shadow:0 0 24px rgba(245,158,11,.5)}}
+.crw{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:14px;transition:top .3s}
+.crw.show{top:1px}
+.bb{width:100%;text-align:center;border-radius:4px;padding:2px 3px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:19px;flex-shrink:0}
+.bb-e{border:1px solid transparent;color:transparent}
+.bb-b{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.5);color:#6ee7b7}
+.bb-w{background:rgba(245,158,11,.2);border:1px solid rgba(245,158,11,.6);color:var(--gold)}
+.sr2{font-size:10px;font-weight:700;color:var(--gold);line-height:1.2}
+.sn{font-size:12px;font-weight:700;line-height:1.2}
+.sc2{font-size:9px;color:var(--mu2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;text-align:center}
+.scash{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--mu2)}
+.sapts{display:flex;flex-wrap:wrap;gap:2px;margin-top:1px}
+.ae{font-size:15px;cursor:pointer;transition:transform .15s}
+.ae:hover{transform:scale(1.3)}
+.hr{display:flex;align-items:center;gap:8px;flex-shrink:0;padding:1px 0}
+.bbl{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:7px;padding:3px 10px;font-size:11px;font-weight:700;color:#93c5fd}
+.btm{grid-column:1/-1;display:flex;flex-direction:row;gap:5px;min-height:0}
+.cw{flex:1;position:relative;min-height:0}
+.bl{flex:1;display:flex;flex-direction:column;gap:3px;justify-content:center;overflow:hidden}
+.brow{display:flex;align-items:center;gap:5px}
+.brk{font-size:10px;font-weight:700;min-width:22px;text-align:right}
+.brn{font-size:10px;font-weight:700;min-width:28px}
+.brb{flex:1;height:13px;background:var(--sf3);border-radius:3px;overflow:hidden}
+.brf{height:100%;border-radius:3px;transition:width .5s}
+.brv{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--ac2);min-width:48px;text-align:right}
+.ctrl{height:38px;background:rgba(6,11,20,.98);border-top:1px solid var(--bd2);display:flex;align-items:center;gap:6px;padding:0 10px;flex-shrink:0}
+.btn{padding:5px 12px;border-radius:6px;border:1px solid var(--bd2);background:var(--sf2);color:var(--tx);font-size:11px;font-weight:600;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all .2s;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--sf3)}.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-b{background:rgba(59,130,246,.2);border-color:rgba(59,130,246,.5);color:#93c5fd}
+.btn-g{background:rgba(16,185,129,.2);border-color:rgba(16,185,129,.4);color:#6ee7b7}
+.btn-o{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.4);color:var(--gold)}
+.btn-r{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#fca5a5}
+.rov{display:none;position:fixed;inset:0;background:rgba(6,11,20,.92);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.rov.show{display:flex}
+.rc{width:260px;height:170px;perspective:600px;cursor:pointer}
+.ri{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .6s}
+.rc.flip .ri{transform:rotateY(180deg)}
+.rf2{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;backface-visibility:hidden}
+.rf-f{background:linear-gradient(135deg,#1e3a5f,#0f2744);border:2px solid rgba(59,130,246,.4)}
+.rf-b{transform:rotateY(180deg)}
+.rf-b.good{background:linear-gradient(135deg,#0d2618,#052010);border:2px solid rgba(16,185,129,.5)}
+.rf-b.bad{background:linear-gradient(135deg,#2d0e0e,#1a0505);border:2px solid rgba(239,68,68,.5)}
+.lov{display:none;position:fixed;inset:0;background:rgba(6,11,20,.97);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+.lov.show{display:flex}
+.lt{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:4px;color:var(--gold);text-align:center}
+.lrow{display:flex;gap:16px;align-items:flex-start}
+.lc{background:var(--sf);border:1px solid var(--bd2);border-radius:12px;padding:14px 24px;text-align:center;min-width:200px}
+.lce{font-size:52px;display:block;margin-bottom:6px;animation:fl 1.5s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.lcn{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold)}
+.lcd{font-size:10px;color:var(--mu2);margin-top:3px}
+.lr{background:var(--sf);border:1px solid var(--bd2);border-radius:12px;padding:14px 24px;text-align:center;min-width:220px}
+.lrl{font-size:10px;color:var(--mu2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.lrt{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--ac2);letter-spacing:2px}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:680px;width:90%}
+.li{background:var(--sf);border:1px solid var(--bd2);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(8px);transition:all .35s}
+.li.show{opacity:1;transform:none}
+.wov{display:none;position:fixed;inset:0;background:rgba(6,11,20,.97);z-index:300;overflow-y:auto;padding:18px}
+.wov.show{display:block}
+.wi{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-bottom:16px}
+.wc{font-size:52px;text-align:center;animation:fl 2s ease-in-out infinite;display:block}
+.wt{font-family:'Bebas Neue',sans-serif;font-size:46px;letter-spacing:4px;color:var(--gold);text-align:center}
+.ws{font-size:12px;color:var(--mu2);text-align:center;margin-top:-6px}
+.wcd{background:var(--sf);border:1px solid var(--bd2);border-radius:12px;padding:12px 16px}
+.wct{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mu2);margin-bottom:8px}
+.wr{display:grid;grid-template-columns:34px 76px 1fr 78px 68px 56px;align-items:center;gap:7px;padding:6px 10px;border-radius:7px;font-size:11px;margin-bottom:3px}
+.wr.wh{font-size:9px;color:var(--mu2);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.wr1{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25)}
+.wr2{background:rgba(148,163,184,.05);border:1px solid rgba(148,163,184,.18)}
+.wr3{background:rgba(180,120,60,.05);border:1px solid rgba(180,120,60,.15)}
+.wrn{background:var(--sf2);border:1px solid var(--bd)}
+.wrank{font-family:'Bebas Neue',sans-serif;font-size:15px}
+.wr1 .wrank{color:var(--gold)}.wr2 .wrank{color:#94a3b8}.wr3 .wrank{color:#b47a3c}
+.wbb{height:6px;background:var(--sf3);border-radius:3px;overflow:hidden}
+.wbf{height:100%;border-radius:3px}
+.wv{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;text-align:right}
+.wg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.wst{background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:10px;text-align:center}
+.wsl{font-size:9px;color:var(--mu2);margin-bottom:3px}
+.wsv{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:var(--ac2)}
+.tmod{display:none;position:fixed;inset:0;background:rgba(6,11,20,.85);z-index:400;align-items:center;justify-content:center}
+.tmod.show{display:flex}
+.tmb{background:var(--sf);border:1px solid var(--bd2);border-radius:14px;padding:20px;min-width:320px;max-width:440px;width:90%;max-height:80vh;overflow-y:auto;position:relative}
+.tmc{position:absolute;top:12px;right:12px;background:var(--sf2);border:1px solid var(--bd2);border-radius:6px;color:var(--mu2);cursor:pointer;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tmc:hover{background:var(--sf3)}
+.tmh{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+.tmd{width:10px;height:36px;border-radius:4px;flex-shrink:0}
+.tmn{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px}
+.tms{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;color:var(--ac2)}
+.fl{pointer-events:none;position:fixed;inset:0;z-index:500;opacity:0;transition:opacity .1s}
+.fl-g{background:rgba(245,158,11,.18)}.fl-b{background:rgba(59,130,246,.18)}.fl-r{background:rgba(239,68,68,.18)}
+.cfw{pointer-events:none;position:fixed;inset:0;z-index:600;overflow:hidden}
+.cfp{position:absolute;width:7px;height:7px;border-radius:2px;animation:cff linear forwards}
+@keyframes cff{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo">부동산 AI <b>경매</b> 배틀</div>
+  <div class="pill pp" id="pPill">대기중</div>
+  <div class="pill pm" id="mPill">—</div>
+  <div class="ps sw" id="sPill">대기중</div>
+  <div class="kb" id="keyBadge"></div>
+  <div class="tmr" id="tmr">—</div>
+  <div class="conn"><div class="dot doff" id="cDot"></div><span id="cTxt">연결중</span></div>
+</div>
+<div class="bnr" id="bnr"></div>
+<div class="fl" id="fl"></div>
+
+<div class="main">
+  <div class="card" style="grid-row:1/3">
+    <div class="ch"><div class="ci cib">🏠</div><div class="ct">이번 매물</div></div>
+    <div class="an" id="aptN">게임 시작 대기중...</div>
+    <div class="as" id="aptS">—</div>
+    <div class="pg">
+      <div class="pi pf"><div class="pl">위치</div><div class="pv hi" id="pL">—</div></div>
+      <div class="pi"><div class="pl">건물면적</div><div class="pv" id="pA">—</div></div>
+      <div class="pi"><div class="pl">토지면적</div><div class="pv" id="pLd">—</div></div>
+      <div class="pi"><div class="pl">준공연도</div><div class="pv" id="pY">—</div></div>
+      <div class="pi"><div class="pl">세대수</div><div class="pv" id="pU">—</div></div>
+      <div class="pi"><div class="pl">학군</div><div class="pv" id="pSc">—</div></div>
+      <div class="pi"><div class="pl">전세가율</div><div class="pv" id="pLe">—</div></div>
+      <div class="pi"><div class="pl">용적률</div><div class="pv" id="pFr">—</div></div>
+      <div class="pi"><div class="pl">실거래추세</div><div class="pv" id="pTr">—</div></div>
+      <div class="pi"><div class="pl">입찰자수</div><div class="pv" id="pBd">—</div></div>
+      <div class="pi pf"><div class="pl">개발호재</div><div class="pv hi" id="pDv">—</div></div>
+      <div class="pi"><div class="pl">감정가</div><div class="pv price" id="pPr">—</div></div>
+      <div class="pi"><div class="pl">예상월세/월</div><div class="pv" style="color:var(--gold)" id="pRt">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch"><div class="ci cig">🏛️</div><div class="ct" id="aTitle">경매장</div></div>
+    <div class="hr">
+      <svg width="30" height="38" viewBox="0 0 36 46"><rect x="10" y="20" width="16" height="20" rx="2" fill="#185FA5"/><rect x="12" y="7" width="12" height="12" rx="6" fill="#f5c5a3"/><rect x="12" y="5" width="12" height="7" rx="3.5" fill="#2c2c2c"/><rect x="14" y="11" width="2.5" height="2.5" rx="1.2" fill="#333"/><rect x="20" y="11" width="2.5" height="2.5" rx="1.2" fill="#333"/><path d="M14 17 Q18 19 22 17" fill="none" stroke="#555" stroke-width=".9" stroke-linecap="round"/><rect x="14" y="20" width="4" height="9" rx="1" fill="#E24B4A"/><rect x="2" y="21" width="8" height="3.5" rx="1.75" fill="#185FA5"/><rect x="26" y="21" width="8" height="3.5" rx="1.75" fill="#185FA5"/><rect x="10" y="38" width="6" height="7" rx="1" fill="#1e293b"/><rect x="20" y="38" width="6" height="7" rx="1" fill="#1e293b"/></svg>
+      <div class="bbl" id="bubble">추첨을 시작해주세요!</div>
+    </div>
+    <div class="seats" id="seats"></div>
+  </div>
+
+  <div class="btm">
+    <div class="card" style="flex:1.8;min-width:0">
+      <div class="ch"><div class="ci cic">📈</div><div class="ct">팀별 가치 흐름</div></div>
+      <div class="cw"><canvas id="chart"></canvas></div>
+    </div>
+    <div class="card" style="flex:1;min-width:0">
+      <div class="ch"><div class="ci cio">🏆</div><div class="ct">가치 순위</div></div>
+      <div class="bl" id="barList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <button class="btn btn-o" id="btnInit">🎲 추첨/초기화</button>
+  <button class="btn btn-b" id="btnPhase" disabled>▶ Phase 1 시작</button>
+  <button class="btn btn-g" id="btnNext"  disabled>다음 매물 →</button>
+  <button class="btn btn-r" id="btnClose" disabled>🔒 입찰 마감</button>
+  <div style="flex:1"></div>
+  <div class="conn"><div class="dot doff" id="cDot2"></div><span id="cTxt2">연결중</span></div>
+</div>
+
+<!-- 추첨 -->
+<div class="lov" id="lov">
+  <div class="lt">🏢 팀컬러 추첨</div>
+  <div class="lrow">
+    <div class="lc"><span class="lce" id="lce">🎯</span><div class="lcn" id="lcn">대기중</div><div class="lcd" id="lcd">버튼을 눌러주세요</div></div>
+    <div class="lr"><div class="lrl">배정될 팀</div><div class="lrt" id="lrt">?팀</div><div style="font-size:10px;color:var(--mu2);margin-top:5px" id="lhint">준비중</div></div>
+  </div>
+  <div class="lgrid" id="lgrid"></div>
+  <div style="display:flex;gap:10px">
+    <button class="btn btn-o" id="btnDraw" style="padding:10px 24px;font-size:13px">🎲 추첨 시작</button>
+    <button class="btn btn-b" id="btnGo"   style="padding:10px 24px;font-size:13px;display:none">🏁 경매 시작 →</button>
+  </div>
+</div>
+
+<!-- 리스크 카드 -->
+<div class="rov" id="rov">
+  <div style="font-size:13px;font-weight:700;color:var(--gold)">⚡ 낙찰 리스크 카드!</div>
+  <div class="rc" id="rc" onclick="flipRisk()">
+    <div class="ri">
+      <div class="rf2 rf-f"><div style="font-size:44px">🃏</div><div style="font-size:12px;font-weight:700;color:var(--ac2)">클릭해서 확인</div></div>
+      <div class="rf2 rf-b" id="rBack">
+        <div style="font-size:40px" id="rEmo">?</div>
+        <div style="font-size:14px;font-weight:700" id="rNm">?</div>
+        <div style="font-size:10px;color:var(--mu2);text-align:center;padding:0 10px" id="rDesc">?</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700" id="rEff">?</div>
+      </div>
+    </div>
+  </div>
+  <button class="btn btn-g" id="btnROk" style="display:none;margin-top:4px" onclick="closeRisk()">확인 →</button>
+</div>
+
+<!-- 팀 모달 -->
+<div class="tmod" id="tmod" onclick="if(event.target===this)closeTmod()">
+  <div class="tmb">
+    <button class="tmc" onclick="closeTmod()">✕</button>
+    <div class="tmh">
+      <div class="tmd" id="tmDot"></div>
+      <div><div class="tmn" id="tmNm"></div><div style="font-size:10px;color:var(--mu2)" id="tmCl"></div></div>
+      <div class="tms" id="tmSc"></div>
+    </div>
+    <div style="font-size:10px;color:var(--mu2);font-family:'JetBrains Mono',monospace;margin-bottom:10px" id="tmInf"></div>
+    <div style="background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:11px;font-family:'JetBrains Mono',monospace" id="tmBd"></div>
+    <div id="tmPr"></div>
+  </div>
+</div>
+
+<!-- 우승 -->
+<div class="wov" id="wov">
+  <div class="wi">
+    <div><div class="wc">🏆</div><div class="wt" id="wTit"></div><div class="ws" id="wSub"></div></div>
+    <div class="wcd">
+      <div class="wct">최종 가치 순위 = Σ(실제낙찰가 × Phase계수 × 팀컬러계수) + 누적월세</div>
+      <div class="wr wh"><div>순위</div><div>팀</div><div>비율</div><div style="text-align:right">가치</div><div style="text-align:right">현금</div><div style="text-align:right">채수</div></div>
+      <div id="wTbl"></div>
+    </div>
+    <div class="wcd"><div class="wct">게임 통계</div><div class="wg3" id="wSt"></div></div>
+    <div class="wg2">
+      <div class="wcd"><div class="wct">🏆 베스트 딜 TOP3</div><div id="wBest"></div></div>
+      <div class="wcd"><div class="wct">📊 재미 통계</div><div id="wFun"></div></div>
+    </div>
+    <div class="wcd"><div class="wct">🎨 팀컬러 결과</div><div class="wg3" id="wCol"></div></div>
+    <div style="text-align:center"><button class="btn" style="padding:10px 28px" onclick="document.getElementById('wov').classList.remove('show')">닫기</button></div>
+  </div>
+</div>
+<div class="cfw" id="cfw"></div>
+
+<script>
+const SV=window.location.origin;
+const C=["#3b82f6","#10b981","#f59e0b","#ef4444","#8b5cf6","#06b6d4","#f97316","#ec4899","#84cc16"];
+let chart=null, poll=null, tmrInt=null, hlIdx=-1;
+let S={}, prevSt="", prevItem=0, prevPhase=0, prevBids="{}";
+let lA=[], lIdx=0, roulT=null;
+
+// ── API ─────────────────────────────
+async function api(method,path,body){
+  const o={method,headers:{"Content-Type":"application/json"}};
+  if(body) o.body=JSON.stringify(body);
+  const r=await fetch(SV+path,o);
+  return r.json();
+}
+
+// ── 연결 ─────────────────────────────
+function setConn(on){
+  const c=on?"dot don":"dot doff", t=on?"연결됨":"연결안됨";
+  document.getElementById("cDot").className=c;
+  document.getElementById("cDot2").className=c;
+  document.getElementById("cTxt").textContent=on?"서버 연결됨":"서버 연결 안됨";
+  document.getElementById("cTxt2").textContent=t;
+}
+
+// ── 버튼 상태 명시적 관리 ─────────────
+function setBtns(phase,next,close){
+  document.getElementById("btnPhase").disabled=!phase;
+  document.getElementById("btnNext").disabled=!next;
+  document.getElementById("btnClose").disabled=!close;
+}
+
+// ── 폴링 ─────────────────────────────
+function startPoll(){
+  if(poll) clearInterval(poll);
+  poll=setInterval(async()=>{
+    try{
+      const s=await api("GET","/status");
+      setConn(true);
+      if(!s||!s.teams||!Object.keys(s.teams).length) return;
+      S=s; render(s);
+    }catch(e){setConn(false);}
+  },800);
+}
+
+// ── 렌더 ─────────────────────────────
+function render(s){
+  const teams=s.teams||{}, bids=s.current_bids||{}, apt=s.current_apt;
+  document.getElementById("pPill").textContent=s.phase?`Phase ${s.phase}`:"대기중";
+  document.getElementById("mPill").textContent=s.current_month||"—";
+  const pm={lobby:["sw","대기중"],phase_start:["sw","Phase시작"],bidding:["sb","입찰중"],item_result:["sr","결과발표"],phase_end:["sd","Phase완료"],finished:["sd","게임종료"]};
+  const [pc,pt]=pm[s.status]||["sw","—"];
+  const sp=document.getElementById("sPill"); sp.className="ps "+pc; sp.textContent=pt;
+  if(s.phase_key){
+    const kb=document.getElementById("keyBadge");
+    kb.style.display="block";
+    const kc={eg:"kg",er:"kr",ebl:"kb2"}[s.phase_key.color]||"kg";
+    kb.className="kb "+kc;
+    kb.textContent=`${s.phase_key.emoji} ${s.phase_key.name} — ${s.phase_key.desc}${s.active_dev_bonus&&s.phase_key.id!==7?" (🌟누적)":""}`;
+  }
+  // 매물 새로 왔을 때만
+  if(apt&&(s.phase!==prevPhase||s.item!==prevItem)){
+    renderApt(apt); resetSeats(teams);
+    document.getElementById("aTitle").textContent=`경매장 (P${s.phase}-${s.item}/12)`;
+    prevPhase=s.phase; prevItem=s.item;
+  }
+  const bs=JSON.stringify(bids);
+  if(bs!==prevBids){updateBids(bids,teams);prevBids=bs;}
+  updateSeats(teams); renderBars(teams); updateChart(teams);
+  // 낙찰 처리
+  if(s.status==="item_result"&&prevSt==="bidding"){
+    const log=s.log||[];
+    if(log.length){
+      const last=log[log.length-1];
+      flash("fl-b");
+      document.getElementById("bubble").textContent=`${last.winner} 낙찰! ${last.bid}억`;
+      const wt=Object.values(teams).find(t=>t.name===last.winner);
+      if(wt) markWin(wt.id);
+      if(last.risk) showRisk(last);
+    }
+  }
+  if(s.item===7&&s.phase>=1&&s.status==="bidding"&&prevSt!=="bidding")
+    showBnr(`💰 ${2026+s.phase}년 1월 성과금 전원 +10억! 🎉`,"bg");
+  if(s.status==="finished"&&prevSt!=="finished") setTimeout(()=>showFinal(teams,s.log),1500);
+
+  // 폴링으로 버튼 상태 항상 동기화
+  if(s.status==="bidding"){
+    setBtns(false,false,true);
+  } else if(s.status==="item_result"){
+    if(s.item>=(s.phase_size||12)){
+      document.getElementById("btnNext").textContent=s.phase>=5?"게임 종료 ->":"Phase 종료 ->";
+      setBtns(false,true,false);
+    } else {
+      document.getElementById("btnNext").textContent="다음 매물 ->";
+      setBtns(false,true,false);
+    }
+  } else if(s.status==="phase_start"){
+    setBtns(false,true,false);
+  } else if(["lobby","phase_end"].includes(s.status)){
+    const ph=s.phase||0;
+    document.getElementById("btnPhase").textContent=`Phase ${ph+1} 시작`;
+    setBtns(ph<5,false,false);
+  }
+
+  prevSt=s.status;
+}
+
+// ── 매물 ─────────────────────────────
+function renderApt(a){
+  document.getElementById("aptN").textContent=a.name||"—";
+  document.getElementById("aptS").textContent=a.dev||"—";
+  document.getElementById("pL").textContent=a.loc||"—";
+  document.getElementById("pA").textContent=a.area_sqm?`${a.area_sqm}㎡ (${a.area_p}평)`:(a.csv_건물면적||"—");
+  document.getElementById("pLd").textContent=a.csv_토지면적||"—";
+  document.getElementById("pY").textContent=a.year?`${a.year}년`:(a.csv_아파트년식||"—");
+  document.getElementById("pU").textContent=a.units?`${a.units}세대`:"—";
+  document.getElementById("pSc").textContent=a.school||"—";
+  document.getElementById("pLe").textContent=a.lease_rate||"—";
+  document.getElementById("pFr").textContent=a.far||"—";
+  const te=document.getElementById("pTr");
+  te.textContent=a.trend||"—";
+  te.className="pv"+(a.trend?.includes("↑")?" up":a.trend?.includes("↓")?" dn":"");
+  document.getElementById("pBd").textContent=a.입찰?`${a.입찰}명`:"—";
+  document.getElementById("pDv").textContent=a.dev||"—";
+  document.getElementById("pPr").textContent=a.감정가?`${a.감정가}억`:(a.csv_감정가||"—");
+  document.getElementById("pRt").textContent=a.월세?`${a.월세}억`:"—";
+  document.getElementById("bubble").textContent=`${(a.name||"").split(" ").slice(-1)[0]} 경매 시작!`;
+}
+
+// ── 좌석 ─────────────────────────────
+function buildSeats(teams){
+  const el=document.getElementById("seats"); el.innerHTML="";
+  Object.values(teams).forEach((t,i)=>{
+    const d=document.createElement("div");
+    d.innerHTML=`<div class="crw" id="cr${t.id}">👑</div>
+      <div class="seat dim" id="av${t.id}" onclick="showTeam('${t.id}')">
+        <div class="bb bb-e" id="bb${t.id}">—</div>
+        <div class="sr2" id="sr${t.id}"></div>
+        <div class="sn">${t.name}</div>
+        <div class="sc2">${t.color?.emoji||""} ${t.color?.name||""}</div>
+        <div class="scash" id="sc${t.id}">현금 ${(t.cash||50).toFixed(1)}억</div>
+        <div class="sapts" id="sa${t.id}"></div>
+      </div>`;
+    el.appendChild(d);
+  });
+}
+function resetSeats(teams){
+  Object.values(teams).forEach(t=>{
+    const av=document.getElementById("av"+t.id);
+    const bb=document.getElementById("bb"+t.id);
+    const cr=document.getElementById("cr"+t.id);
+    if(av)av.className="seat dim";
+    if(bb){bb.className="bb bb-e";bb.textContent="—";}
+    if(cr)cr.className="crw";
+  });
+}
+function updateBids(bids,teams){
+  const vals=Object.values(bids).filter(v=>typeof v==="number");
+  const mx=vals.length?Math.max(...vals):0;
+  Object.entries(bids).forEach(([tid,bid])=>{
+    const av=document.getElementById("av"+tid);
+    const bb=document.getElementById("bb"+tid);
+    if(!av||!bb)return;
+    av.className="seat act";
+    bb.textContent=`${bid.toFixed(2)}억!`;
+    bb.className=bid===mx?"bb bb-w":"bb bb-b";
+  });
+}
+function updateSeats(teams){
+  const sorted=Object.values(teams).sort((a,b)=>(b.score||0)-(a.score||0));
+  sorted.forEach((t,i)=>{
+    const sr=document.getElementById("sr"+t.id);
+    const sc=document.getElementById("sc"+t.id);
+    const sa=document.getElementById("sa"+t.id);
+    if(sr)sr.innerHTML=`${i+1}위 <span style="font-family:'JetBrains Mono',monospace;color:var(--ac2)">${(t.score||0).toFixed(1)}억</span>`;
+    if(sc)sc.textContent=`현금 ${(t.cash||0).toFixed(1)}억`;
+    if(sa)sa.innerHTML=(t.props||[]).map(p=>{
+      const e=p.is_new?"✨":p.is_old?"🏚️":p.is_large?"🏰":"🏠";
+      return `<span class="ae" title="${p.apt_name}">${e}</span>`;
+    }).join("");
+  });
+}
+function markWin(tid){
+  const av=document.getElementById("av"+tid);
+  const cr=document.getElementById("cr"+tid);
+  const bb=document.getElementById("bb"+tid);
+  if(av)av.className="seat win";
+  if(cr)cr.className="crw show";
+  if(bb){bb.textContent="🏠 낙찰!";bb.className="bb bb-w";}
+}
+
+// ── 차트 ─────────────────────────────
+function initChart(teams){
+  const ctx=document.getElementById("chart").getContext("2d");
+  if(chart)chart.destroy();
+  const tl=Object.values(teams);
+  chart=new Chart(ctx,{type:"line",
+    data:{labels:["시작"],datasets:tl.map((t,i)=>({
+      label:t.name,data:[0],borderColor:C[i%C.length],
+      backgroundColor:C[i%C.length]+"10",borderWidth:1.5,pointRadius:2,tension:0.3
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:300},
+      interaction:{mode:"nearest",axis:"y",intersect:false},
+      plugins:{
+        legend:{labels:{color:"#64748b",font:{size:9},boxWidth:8},
+          onClick:(e,item)=>toggleHL(item.datasetIndex)},
+        tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(2)}억`}}
+      },
+      onHover:(e,els)=>{
+        if(els.length>0)doHL(els[0].datasetIndex);
+        else clearHL();
+      },
+      scales:{
+        x:{ticks:{color:"#475569",font:{size:8}},grid:{color:"rgba(255,255,255,0.025)"}},
+        y:{ticks:{color:"#475569",font:{size:8},callback:v=>v+"억"},grid:{color:"rgba(255,255,255,0.025)"},min:0}
+      }
+    }
+  });
+  document.getElementById("chart").addEventListener("mouseleave",clearHL);
+}
+function doHL(idx){
+  if(!chart||hlIdx===idx)return;
+  hlIdx=idx;
+  chart.data.datasets.forEach((ds,i)=>{
+    if(i===idx){ds.borderWidth=4;ds.borderColor=C[i%C.length];ds.pointRadius=4;}
+    else{ds.borderWidth=1;ds.borderColor=C[i%C.length]+"30";ds.pointRadius=0;}
+  });
+  chart.update("none");
+}
+function clearHL(){
+  if(!chart||hlIdx<0)return;
+  hlIdx=-1;
+  chart.data.datasets.forEach((ds,i)=>{
+    ds.borderWidth=1.5;ds.borderColor=C[i%C.length];ds.pointRadius=2;
+  });
+  chart.update("none");
+}
+function toggleHL(idx){
+  if(hlIdx===idx)clearHL(); else doHL(idx);
+}
+function updateChart(teams){
+  if(!chart)return;
+  const tl=Object.values(teams);
+  tl.forEach((t,i)=>{chart.data.datasets[i].data=[...(t.history||[0])];});
+  const ml=Math.max(...tl.map(t=>(t.history||[0]).length));
+  const lb=["시작"]; let p=1,it=1;
+  for(let i=1;i<ml;i++){lb.push(`P${p}-${it}`);it++;if(it>12){it=1;p++;}}
+  chart.data.labels=lb;
+  chart.update();
+}
+function renderBars(teams){
+  const sorted=Object.values(teams).sort((a,b)=>(b.score||0)-(a.score||0));
+  const mx=sorted[0]?.score||1;
+  const tl=Object.values(S.teams||{});
+  document.getElementById("barList").innerHTML=sorted.map((t,i)=>{
+    const pct=Math.round((t.score||0)/mx*100);
+    const ci=tl.findIndex(x=>x.id===t.id);
+    return `<div class="brow">
+      <div class="brk" style="color:${i<3?"var(--gold)":"var(--mu2)"}">${i+1}위</div>
+      <div class="brn">${t.name}</div>
+      <div class="brb"><div class="brf" style="width:${pct}%;background:${C[ci%C.length]}"></div></div>
+      <div class="brv">${(t.score||0).toFixed(1)}억</div>
+    </div>`;
+  }).join("");
+}
+
+// ── 이펙트 ───────────────────────────
+function flash(cls){
+  const el=document.getElementById("fl");
+  el.className="fl "+cls;el.style.opacity="1";
+  setTimeout(()=>el.style.opacity="0",300);
+  setTimeout(()=>{el.style.opacity="1";},600);
+  setTimeout(()=>el.style.opacity="0",900);
+}
+function showBnr(msg,cls,sticky){
+  const el=document.getElementById("bnr");
+  el.textContent=msg;el.className="bnr show "+cls;
+  if(!sticky)setTimeout(()=>el.className="bnr",6000);
+}
+function confetti(){
+  const w=document.getElementById("cfw");w.innerHTML="";
+  const cs=["#f59e0b","#3b82f6","#10b981","#ef4444","#8b5cf6","#06b6d4"];
+  for(let i=0;i<80;i++){
+    const p=document.createElement("div");p.className="cfp";
+    p.style.cssText=`left:${Math.random()*100}%;background:${cs[~~(Math.random()*cs.length)]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*1.5}s;border-radius:${Math.random()>.5?"50%":"2px"}`;
+    w.appendChild(p);
+  }
+  setTimeout(()=>w.innerHTML="",5000);
+}
+
+// ── 리스크 카드 ──────────────────────
+let rFlipped=false;
+function showRisk(log){
+  const eff=log.risk_effect||0, good=eff>=0;
+  document.getElementById("rBack").className="rf2 rf-b "+(good?"good":"bad");
+  document.getElementById("rEmo").textContent=log.risk?.emoji||(good?"✅":"⚠️");
+  document.getElementById("rNm").textContent=typeof log.risk==="string"?log.risk:(log.risk?.name||"리스크");
+  document.getElementById("rDesc").textContent=log.risk?.desc||"";
+  document.getElementById("rEff").textContent=`${eff>=0?"+":""}${eff}억`;
+  document.getElementById("rEff").style.color=good?"var(--grn)":"var(--red)";
+  document.getElementById("rc").classList.remove("flip");
+  document.getElementById("btnROk").style.display="none";
+  rFlipped=false;
+  document.getElementById("rov").classList.add("show");
+}
+function flipRisk(){
+  if(rFlipped)return;rFlipped=true;
+  document.getElementById("rc").classList.add("flip");
+  setTimeout(()=>document.getElementById("btnROk").style.display="block",650);
+}
+function closeRisk(){document.getElementById("rov").classList.remove("show");}
+
+// ── 팀 상세 ──────────────────────────
+function showTeam(tid){
+  const t=(S.teams||{})[tid];if(!t)return;
+  const tl=Object.values(S.teams||{});
+  const ci=tl.findIndex(x=>x.id===tid);
+  const props=t.props||[];
+  const aScore=+props.reduce((s,p)=>s+(p.score||0),0).toFixed(2);
+  const rScore=+props.reduce((s,p)=>s+(p.total_rent_earned||0),0).toFixed(2);
+  document.getElementById("tmDot").style.background=C[ci%C.length];
+  document.getElementById("tmNm").textContent=t.name;
+  document.getElementById("tmCl").textContent=`${t.color?.emoji||""} ${t.color?.name||""} — ${t.color?.desc||""}`;
+  document.getElementById("tmSc").textContent=`${(t.score||0).toFixed(2)}억`;
+  document.getElementById("tmInf").textContent=`현금 ${(t.cash||0).toFixed(1)}억 · ${props.length}채 · 월세 +${props.reduce((s,p)=>s+(p.monthly_rent||0),0).toFixed(3)}억/매물`;
+  document.getElementById("tmBd").innerHTML=`
+    <div style="display:flex;justify-content:space-between;padding:2px 0"><span style="color:var(--mu2)">아파트 가치</span><span style="color:var(--ac2)">${aScore}억</span></div>
+    <div style="display:flex;justify-content:space-between;padding:2px 0"><span style="color:var(--mu2)">누적 월세</span><span style="color:var(--gold)">+${rScore}억</span></div>
+    <div style="border-top:1px solid var(--bd);margin:4px 0"></div>
+    <div style="display:flex;justify-content:space-between;padding:2px 0;font-weight:700"><span>총 가치</span><span style="color:var(--grn)">${(t.score||0).toFixed(2)}억</span></div>`;
+  document.getElementById("tmPr").innerHTML=props.length
+    ?props.map(p=>`<div style="background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:6px">
+      <div style="font-size:11px;font-weight:700;margin-bottom:5px">${p.is_new?"✨":p.is_old?"🏚️":p.is_large?"🏰":"🏠"} ${p.apt_name}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        <div style="font-size:9px;font-family:'JetBrains Mono',monospace;background:var(--sf3);border-radius:3px;padding:2px 6px"><span style="color:var(--mu2)">입찰 </span>${p.bid_price}억</div>
+        <div style="font-size:9px;font-family:'JetBrains Mono',monospace;background:var(--sf3);border-radius:3px;padding:2px 6px"><span style="color:var(--mu2)">가치 </span><span style="color:var(--grn)">${p.score}억</span></div>
+        <div style="font-size:9px;font-family:'JetBrains Mono',monospace;background:var(--sf3);border-radius:3px;padding:2px 6px"><span style="color:var(--mu2)">월세 </span><span style="color:var(--gold)">+${p.monthly_rent}억</span></div>
+        <div style="font-size:9px;font-family:'JetBrains Mono',monospace;background:var(--sf3);border-radius:3px;padding:2px 6px"><span style="color:var(--mu2)">누적 </span><span style="color:var(--gold)">+${(p.total_rent_earned||0).toFixed(3)}억</span></div>
+      </div>
+    </div>`).join("")
+    :'<div style="font-size:11px;color:var(--mu2);text-align:center;padding:12px">보유 아파트 없음</div>';
+  document.getElementById("tmod").classList.add("show");
+}
+function closeTmod(){document.getElementById("tmod").classList.remove("show");}
+
+// ── 추첨 ─────────────────────────────
+async function startLottery(){
+  const r=await api("POST","/init",{teams:["1팀","2팀","3팀","4팀","5팀","6팀","7팀","8팀","9팀"]});
+  if(!r.ok){alert("초기화 실패");return;}
+  lA=r.teams;lIdx=0;
+  document.getElementById("lgrid").innerHTML="";
+  document.getElementById("btnDraw").textContent="다음 추첨 →";
+  document.getElementById("btnDraw").onclick=drawNext;
+  drawNext();
+}
+function drawNext(){
+  if(lIdx>=lA.length){
+    document.getElementById("btnDraw").style.display="none";
+    document.getElementById("btnGo").style.display="block";
+    document.getElementById("lhint").textContent="✅ 추첨 완료!";
+    return;
+  }
+  const a=lA[lIdx];
+  document.getElementById("lce").textContent=a.color.emoji;
+  document.getElementById("lcn").textContent=a.color.name;
+  document.getElementById("lcd").textContent=a.color.desc;
+  document.getElementById("lhint").textContent=`${lIdx+1}번째 배정중...`;
+  const rem=lA.slice(lIdx).map(x=>x.name);
+  let cnt=0;clearInterval(roulT);
+  roulT=setInterval(()=>{
+    document.getElementById("lrt").textContent=rem[~~(Math.random()*rem.length)];
+    cnt++;
+    if(cnt>22){
+      clearInterval(roulT);
+      document.getElementById("lrt").textContent=a.name;
+      document.getElementById("lhint").textContent="✓ 배정 완료!";
+      const g=document.getElementById("lgrid");
+      const d=document.createElement("div");d.className="li";
+      d.innerHTML=`<div style="font-size:22px">${a.color.emoji}</div><div><div style="font-size:10px;font-weight:700;color:var(--gold)">${a.color.name}</div><div style="font-size:12px;font-weight:700">${a.name}</div></div>`;
+      g.appendChild(d);setTimeout(()=>d.classList.add("show"),50);
+      lIdx++;
+    }
+  },75);
+}
+
+// ── 우승 ─────────────────────────────
+function showFinal(teams,log){
+  const sorted=Object.values(teams).sort((a,b)=>(b.score||0)-(a.score||0));
+  const mx=sorted[0]?.score||1;
+  const tl=Object.values(teams);
+  document.getElementById("wTit").textContent=`🏆 ${sorted[0].name} 우승!`;
+  document.getElementById("wSub").textContent=`최종 가치 ${(sorted[0].score||0).toFixed(2)}억 · 5 Phase 완료`;
+  const rc=["wr1","wr2","wr3","wrn","wrn","wrn","wrn","wrn","wrn"];
+  document.getElementById("wTbl").innerHTML=sorted.map((t,i)=>{
+    const pct=Math.round((t.score||0)/mx*100);
+    const ci=tl.findIndex(x=>x.id===t.id);
+    return `<div class="wr ${rc[i]||'wrn'}">
+      <div class="wrank">${i+1}위</div><div style="font-weight:700">${t.name} ${t.color?.emoji||""}</div>
+      <div class="wbb"><div class="wbf" style="width:${pct}%;background:${C[ci%C.length]}"></div></div>
+      <div class="wv" style="color:var(--gold)">${(t.score||0).toFixed(1)}억</div>
+      <div class="wv" style="color:var(--mu2)">${(t.cash||0).toFixed(1)}억</div>
+      <div class="wv" style="color:var(--ac2)">${(t.props||[]).length}채</div>
+    </div>`;
+  }).join("");
+  const al=(log||[]).filter(l=>l.score>0);
+  const td=al.length, ab=td?+(al.reduce((s,l)=>s+l.bid,0)/td).toFixed(1):0;
+  const mbl=al.reduce((m,l)=>l.bid>m.bid?l:m,{bid:0,winner:"—"});
+  const msl=al.reduce((m,l)=>l.score>m.score?l:m,{score:0,winner:"—"});
+  document.getElementById("wSt").innerHTML=`
+    <div class="wst"><div class="wsl">총 낙찰</div><div class="wsv">${td}건</div><div style="font-size:9px;color:var(--mu2)">평균 ${ab}억</div></div>
+    <div class="wst"><div class="wsl">최고 입찰가</div><div class="wsv">${mbl.bid}억</div><div style="font-size:9px;color:var(--mu2)">${mbl.winner}</div></div>
+    <div class="wst"><div class="wsl">최고 가치 매물</div><div class="wsv">${(msl.score||0).toFixed(1)}억</div><div style="font-size:9px;color:var(--mu2)">${msl.winner}</div></div>`;
+  const ap=[];
+  Object.values(teams).forEach(t=>(t.props||[]).forEach(p=>ap.push({...p,tn:t.name,ti:t.id})));
+  ap.sort((a,b)=>(b.score||0)-(a.score||0));
+  document.getElementById("wBest").innerHTML=ap.slice(0,3).map((p,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd)">
+      <div style="font-size:18px">${i===0?"🥇":i===1?"🥈":"🥉"}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.apt_name}</div>
+        <div style="font-size:9px;color:var(--mu2)">${p.tn} · 입찰 ${p.bid_price}억</div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--grn)">+${(p.score||0).toFixed(1)}억</div>
+    </div>`).join("")||"<div style='font-size:11px;color:var(--mu2);padding:8px'>낙찰 없음</div>";
+  const mp=sorted.reduce((m,t)=>(t.props||[]).length>(m.props||[]).length?t:m,sorted[0]);
+  const rch=sorted.reduce((m,t)=>(t.cash||0)>(m.cash||0)?t:m,sorted[0]);
+  const tr=+Object.values(teams).reduce((s,t)=>(t.props||[]).reduce((rs,p)=>rs+(p.total_rent_earned||0),s),0).toFixed(1);
+  const wst=ap.length?[...ap].sort((a,b)=>(a.score||0)-(b.score||0))[0]:null;
+  document.getElementById("wFun").innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:11px">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--mu2)">🏠 부동산 부자</span><span style="font-weight:700">${mp?.name||"—"} (${(mp?.props||[]).length}채)</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--mu2)">💰 현금 부자</span><span style="font-weight:700">${rch?.name||"—"} (${(rch?.cash||0).toFixed(1)}억)</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--mu2)">🪙 전체 월세</span><span style="font-weight:700">+${tr}억</span></div>
+      <div style="height:1px;background:var(--bd);margin:2px 0"></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--mu2)">😅 아쉬운 딜</span><span style="font-weight:700;color:var(--red)">${wst?`${wst.tn} (${(wst.score||0).toFixed(1)}억)`:"—"}</span></div>
+    </div>`;
+  document.getElementById("wCol").innerHTML=sorted.map((t,i)=>{
+    const ci=tl.findIndex(x=>x.id===t.id);
+    return `<div style="background:var(--sf2);border:1px solid var(--bd);border-radius:7px;padding:7px 10px;display:flex;align-items:center;gap:7px">
+      <div style="width:6px;height:32px;border-radius:3px;background:${C[ci%C.length]};flex-shrink:0"></div>
+      <div><div style="font-size:10px;font-weight:700">${t.name}${i===0?" 👑":""}</div>
+      <div style="font-size:9px;color:var(--gold)">${t.color?.emoji||""} ${t.color?.name||""}</div>
+      <div style="font-size:9px;color:var(--mu2)">${(t.score||0).toFixed(1)}억</div></div>
+    </div>`;
+  }).join("");
+  document.getElementById("wov").classList.add("show");
+  confetti();flash("fl-g");
+}
+
+// ── 버튼 이벤트 ──────────────────────
+document.getElementById("btnInit").onclick=()=>{
+  document.getElementById("lov").classList.add("show");
+  document.getElementById("btnDraw").textContent="🎲 추첨 시작";
+  document.getElementById("btnDraw").onclick=startLottery;
+  document.getElementById("btnGo").style.display="none";
+  document.getElementById("lgrid").innerHTML="";
+  document.getElementById("lce").textContent="🎯";
+  document.getElementById("lcn").textContent="대기중";
+  document.getElementById("lrt").textContent="?팀";
+};
+
+document.getElementById("btnGo").onclick=async()=>{
+  document.getElementById("lov").classList.remove("show");
+  const s=await api("GET","/status");
+  if(!s?.teams||!Object.keys(s.teams).length){alert("서버 오류");return;}
+  S=s;
+  initChart(s.teams);
+  buildSeats(s.teams);
+  render(s);
+  setBtns(true,false,false);
+  document.getElementById("btnPhase").textContent="▶ Phase 1 시작";
+  document.getElementById("bubble").textContent="Phase 1 시작 버튼을 눌러주세요!";
+};
+
+document.getElementById("btnPhase").onclick=async()=>{
+  setBtns(false,false,false);
+  const r=await api("POST","/next_phase");
+  if(!r.ok){alert(r.msg);setBtns(true,false,false);return;}
+  const kc={eg:"bg",er:"br2",ebl:"bb2"}[r.golden_key?.color]||"bg";
+  showBnr(`⚡ Phase ${r.phase} 황금열쇠: ${r.golden_key?.emoji} ${r.golden_key?.name} — ${r.golden_key?.desc}`,kc);
+  flash(r.golden_key?.color==="er"?"fl-r":"fl-g");
+  // phase 시작 → 다음매물 활성화
+  setBtns(false,true,false);
+  document.getElementById("btnNext").textContent="다음 매물 →";
+};
+
+document.getElementById("btnNext").onclick=async()=>{
+  // Phase 종료 처리
+  if((S.item||0)>=(S.phase_size||12)&&S.status==="item_result"){
+    setBtns(false,false,false);
+    const re=await api("POST","/phase_end");
+    if(!re.ok){alert(re.msg);setBtns(false,true,false);return;}
+    if(re.status==="finished"){
+      setTimeout(()=>showFinal(S.teams,S.log),1200);
+    } else {
+      showBnr(`✅ Phase ${re.phase} 완료! Phase ${re.phase+1} 시작 버튼을 눌러주세요`,"bg");
+      setBtns(true,false,false);
+      document.getElementById("btnPhase").textContent=`▶ Phase ${re.phase+1} 시작`;
+    }
+    return;
+  }
+  // 다음 매물
+  setBtns(false,false,false);
+  const r=await api("GET","/get_building");
+  if(!r.ok){alert(r.msg);setBtns(false,true,false);return;}
+  if(r.bonus>0){showBnr(`💰 ${2026+r.phase}년 1월 성과금 전원 +10억! 🎉`,"bg",true);flash("fl-g");}
+  // 카운트다운
+  clearInterval(tmrInt);
+  let sec=30;
+  document.getElementById("tmr").textContent=sec;
+  document.getElementById("tmr").className="tmr";
+  tmrInt=setInterval(()=>{
+    sec--;
+    document.getElementById("tmr").textContent=sec;
+    document.getElementById("tmr").className="tmr"+(sec<=5?" urg":"");
+    if(sec<=0)clearInterval(tmrInt);
+  },1000);
+  // 봇 입찰 대기 후 입찰마감 활성화
+  setBtns(false,false,true);
+};
+
+document.getElementById("btnClose").onclick=async()=>{
+  clearInterval(tmrInt);
+  document.getElementById("tmr").textContent="—";
+  setBtns(false,false,false);
+  const r=await api("POST","/close_bid");
+  if(!r.ok){alert(r.msg||"오류");setBtns(false,false,true);return;}
+  if(!r.winner){
+    document.getElementById("bubble").textContent="유찰 — 다음 매물로";
+    setBtns(false,true,false);
+    return;
+  }
+  flash("fl-b");
+  showBnr(`✅ ${r.winner_name} 낙찰 ${r.bid}억! 가치 +${r.score}억`,"bb2");
+  // 12번째면 Phase종료, 아니면 다음매물
+  if((S.item||0)>=(S.phase_size||12)){
+    setBtns(false,true,false);
+    document.getElementById("btnNext").textContent=S.phase>=5?"🏆 게임 종료 →":"Phase 종료 →";
+  } else {
+    setBtns(false,true,false);
+    document.getElementById("btnNext").textContent="다음 매물 →";
+  }
+};
+
+// ── 시작 ─────────────────────────────
+(async()=>{
+  startPoll();
+  try{
+    const s=await api("GET","/status");
+    setConn(true);
+    if(s?.teams&&Object.keys(s.teams).length>0){
+      S=s;initChart(s.teams);buildSeats(s.teams);render(s);
+      // 게임 중이면 버튼 복원
+      if(s.status==="bidding") setBtns(false,false,true);
+      else if(["phase_start","item_result"].includes(s.status)) setBtns(false,true,false);
+      else if(["lobby","phase_end"].includes(s.status)) setBtns(true,false,false);
+    }
+  }catch(e){setConn(false);}
+})();
+</script>
+</body>
+</html>

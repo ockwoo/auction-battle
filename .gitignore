@@ -1,0 +1,8 @@
+.env
+*.env
+__pycache__/
+*.pyc
+game_state.json
+.DS_Store
+Thumbs.db
+.claude/

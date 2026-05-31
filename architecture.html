@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>동작 방식 — 부동산 AI 경매 배틀</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Pretendard:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f6f5f0;color:#1a1a1a;font-family:'Pretendard',-apple-system,sans-serif;min-height:100vh;padding:48px 24px 80px}
+.wrap{max-width:960px;margin:0 auto}
+.page-title{font-size:26px;font-weight:600;letter-spacing:-.5px;margin-bottom:6px}
+.page-sub{font-size:14px;color:#666;margin-bottom:40px}
+svg{width:100%;display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-title">실전 동작 방식</div>
+  <div class="page-sub">부동산 AI 경매 배틀 · 행사장 Wi-Fi 하나로 연결 · 심판 서버 IP를 팀에게 공유</div>
+
+<svg viewBox="0 0 960 680" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#888" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arrow-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- 왼쪽: 심판 컴퓨터 -->
+<rect x="20" y="20" width="268" height="516" rx="14" fill="#fff" stroke="#e5e5e0" stroke-width="1" stroke-dasharray="6 3"/>
+<text x="154" y="46" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="12" fill="#888">심판 컴퓨터 (스텝 운영)</text>
+
+<rect x="38" y="56" width="232" height="62" rx="10" fill="#eeedfe" stroke="#afa9ec" stroke-width="0.5"/>
+<text x="154" y="80" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#3c3489">judge_server.py</text>
+<text x="154" y="100" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#534ab7">심판 서버 · Flask · 포트 5001</text>
+
+<line x1="154" y1="132" x2="154" y2="118" stroke="#aaa" stroke-width="1" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="168" y="128" font-family="Pretendard,-apple-system,sans-serif" font-size="10" fill="#aaa">API 호출</text>
+
+<rect x="38" y="136" width="232" height="52" rx="10" fill="#e1f5ee" stroke="#5dcaa5" stroke-width="0.5"/>
+<text x="154" y="158" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#085041">대시보드 (브라우저)</text>
+<text x="154" y="176" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#0f6e56">스텝이 버튼으로 게임 진행</text>
+
+<rect x="38" y="204" width="232" height="200" rx="8" fill="#fafaf8" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="50" y="224" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#888" font-weight="500">스텝 버튼 → 서버 명령</text>
+<line x1="50" y1="230" x2="258" y2="230" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="50" y="252" font-family="JetBrains Mono,monospace" font-size="11" fill="#333">추첨/초기화   →  POST /init</text>
+<text x="50" y="272" font-family="JetBrains Mono,monospace" font-size="11" fill="#333">Phase 시작    →  POST /next_phase</text>
+<text x="50" y="292" font-family="JetBrains Mono,monospace" font-size="11" fill="#333">다음 매물     →  GET  /get_building</text>
+<text x="50" y="312" font-family="JetBrains Mono,monospace" font-size="11" fill="#333">입찰 마감     →  POST /close_bid</text>
+<text x="50" y="332" font-family="JetBrains Mono,monospace" font-size="11" fill="#333">Phase 종료    →  POST /phase_end</text>
+<line x1="50" y1="344" x2="258" y2="344" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="50" y="362" font-family="Pretendard,-apple-system,sans-serif" font-size="10" fill="#aaa">대시보드는 0.8초마다 /status 폴링</text>
+<text x="50" y="378" font-family="Pretendard,-apple-system,sans-serif" font-size="10" fill="#aaa">→ 실시간 화면 업데이트</text>
+
+<!-- 행사 당일 IP -->
+<rect x="38" y="422" width="232" height="96" rx="8" fill="#fafaf8" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="50" y="442" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#888" font-weight="500">행사 당일 IP 공유</text>
+<line x1="50" y1="448" x2="258" y2="448" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="50" y="468" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#333">① ipconfig 실행 → IP 확인</text>
+<text x="50" y="486" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#333">② 팀에게 IP 공유</text>
+<text x="50" y="504" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#333">   (예: 192.168.1.10)</text>
+
+<!-- 가운데 박스들 -->
+
+<!-- 박스 ① -->
+<rect x="308" y="82" width="330" height="86" rx="10" fill="#fff" stroke="#e5e5e0" stroke-width="1"/>
+<text x="473" y="108" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="600" fill="#1a1a1a">① 스텝이 "다음 매물" 클릭</text>
+<text x="473" y="130" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="12" fill="#555">서버 상태가 bidding 으로 변경됨</text>
+<text x="473" y="150" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#888">→ 봇들이 다음 폴링에서 자동 감지</text>
+
+<!-- 화살표 ①: 심판→박스① -->
+<line x1="289" y1="125" x2="307" y2="125" stroke="#888" stroke-width="1" marker-end="url(#arrow)"/>
+<!-- 화살표 ①: 박스①→팀봇 -->
+<line x1="639" y1="125" x2="667" y2="125" stroke="#888" stroke-width="1" marker-end="url(#arrow)"/>
+
+<!-- 박스 ② -->
+<rect x="308" y="200" width="330" height="116" rx="10" fill="#fff" stroke="#e5e5e0" stroke-width="1"/>
+<text x="473" y="224" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="600" fill="#1a1a1a">② 봇 → 서버 (0.5초마다 반복)</text>
+<line x1="320" y1="232" x2="626" y2="232" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="326" y="252" font-family="JetBrains Mono,monospace" font-size="11" fill="#333">GET  /bot/status</text>
+<text x="490" y="252" font-family="Pretendard,-apple-system,sans-serif" font-size="10" fill="#aaa">상태 + 매물정보 + 전체팀 현황</text>
+<text x="326" y="272" font-family="JetBrains Mono,monospace" font-size="11" fill="#333">POST /put_bid</text>
+<text x="490" y="272" font-family="Pretendard,-apple-system,sans-serif" font-size="10" fill="#aaa">bidding 감지 시 입찰가 제출</text>
+<line x1="320" y1="285" x2="626" y2="285" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="473" y="304" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="10" fill="#aaa">※ 봇이 먼저 요청 · 서버는 응답만</text>
+
+<!-- 화살표 ②: 팀봇→박스② -->
+<line x1="667" y1="258" x2="640" y2="258" stroke="#888" stroke-width="1" marker-end="url(#arrow)"/>
+<!-- 화살표 ②: 박스②→심판 -->
+<line x1="307" y1="258" x2="289" y2="214" stroke="#888" stroke-width="1" marker-end="url(#arrow)"/>
+
+<!-- 박스 ③ -->
+<rect x="308" y="346" width="330" height="104" rx="10" fill="#fff" stroke="#e5e5e0" stroke-width="1"/>
+<text x="473" y="370" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="600" fill="#1a1a1a">/bot/status 응답에 모두 포함</text>
+<line x1="320" y1="378" x2="626" y2="378" stroke="#e5e5e0" stroke-width="0.5"/>
+<text x="326" y="398" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#333">· status: "bidding"  (매물 공개 여부)</text>
+<text x="326" y="418" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#333">· current_apt: 위치 · 면적 · 감정가 등</text>
+<text x="326" y="438" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#333">· teams: 전체 팀 현금 · 점수 · 보유채수</text>
+
+<!-- 점수 계산 -->
+<rect x="308" y="476" width="330" height="88" rx="10" fill="#1a1a1a"/>
+<text x="473" y="500" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#888">점수 계산</text>
+<text x="473" y="526" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="600" fill="#fff">점수 = Σ ( 낙찰가 × Phase계수 × 팀컬러계수 ) + 누적월세</text>
+<text x="473" y="548" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#666">현금 보유액 미포함 · 반드시 입찰 · 현금 초과 불가</text>
+
+<!-- 오른쪽: 팀 노트북 -->
+<rect x="667" y="20" width="272" height="516" rx="14" fill="#fff" stroke="#e5e5e0" stroke-width="1" stroke-dasharray="6 3"/>
+<text x="803" y="46" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="12" fill="#888">각 팀 노트북 (9개)</text>
+
+<rect x="685" y="56" width="236" height="36" rx="7" fill="#faeeda" stroke="#fac775" stroke-width="0.5"/>
+<text x="803" y="79" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="500" fill="#633806">team_bot_01  강남불패팀</text>
+
+<rect x="685" y="100" width="236" height="36" rx="7" fill="#faeeda" stroke="#fac775" stroke-width="0.5"/>
+<text x="803" y="123" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="500" fill="#633806">team_bot_02  신축러버팀</text>
+
+<rect x="685" y="144" width="236" height="36" rx="7" fill="#faeeda" stroke="#fac775" stroke-width="0.5"/>
+<text x="803" y="167" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="500" fill="#633806">team_bot_03  현금부자팀</text>
+
+<rect x="685" y="188" width="236" height="36" rx="7" fill="#faeeda" stroke="#fac775" stroke-width="0.5"/>
+<text x="803" y="211" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="500" fill="#633806">team_bot_04  월세부자팀</text>
+
+<circle cx="803" cy="244" r="3" fill="#ccc"/>
+<circle cx="803" cy="258" r="3" fill="#ccc"/>
+<circle cx="803" cy="272" r="3" fill="#ccc"/>
+
+<rect x="685" y="284" width="236" height="36" rx="7" fill="#faeeda" stroke="#fac775" stroke-width="0.5"/>
+<text x="803" y="307" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="13" font-weight="500" fill="#633806">team_bot_09  가성비킹팀</text>
+
+<line x1="695" y1="334" x2="891" y2="334" stroke="#e5e5e0" stroke-width="0.5" stroke-dasharray="4 3"/>
+
+<line x1="803" y1="320" x2="803" y2="344" stroke="#aaa" stroke-width="1" stroke-dasharray="4 2" marker-end="url(#arrow)"/>
+<text x="818" y="336" font-family="Pretendard,-apple-system,sans-serif" font-size="10" fill="#aaa">분석 요청</text>
+
+<rect x="685" y="348" width="236" height="52" rx="8" fill="#faece7" stroke="#f0997b" stroke-width="0.5"/>
+<text x="803" y="370" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#712b13">Claude API</text>
+<text x="803" y="390" text-anchor="middle" font-family="Pretendard,-apple-system,sans-serif" font-size="11" fill="#993c1d">매물 + 상대팀 분석 → 입찰가 결정</text>
+
+</svg>
+</div>
+</body>
+</html>

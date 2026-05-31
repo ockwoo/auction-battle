@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API 레퍼런스 — 부동산 AI 경매 배틀</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Pretendard:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f6f5f0;color:#1a1a1a;font-family:'Pretendard',-apple-system,sans-serif;min-height:100vh;padding:48px 24px 80px}
+.wrap{max-width:860px;margin:0 auto}
+.page-title{font-size:26px;font-weight:600;letter-spacing:-.5px;margin-bottom:6px}
+.page-sub{font-size:14px;color:#666;margin-bottom:8px}
+.base-url{display:inline-block;background:#1a1a1a;color:#f6f5f0;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 14px;border-radius:6px;margin-bottom:40px}
+.section-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#888;padding:0 0 10px;border-bottom:1px solid #ddd;margin:36px 0 16px}
+.api-card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;margin-bottom:12px;overflow:hidden}
+.api-header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #f0f0ea}
+.badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;padding:3px 10px;border-radius:5px;letter-spacing:.05em}
+.get{background:#e1f5ee;color:#085041}
+.post{background:#e8f0fd;color:#1a3a6e}
+.api-path{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;color:#1a1a1a}
+.who{font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;margin-left:4px}
+.who-step{background:#fbeaf0;color:#72243e;border:1px solid #f4c0d1}
+.who-bot{background:#faeeda;color:#633806;border:1px solid #fac775}
+.api-desc{font-size:13px;color:#888;margin-left:auto}
+.api-body{display:grid;grid-template-columns:1fr 1fr}
+.api-section{padding:14px 18px}
+.api-section+.api-section{border-left:1px solid #f0f0ea}
+.sec-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#aaa;margin-bottom:8px}
+pre{background:#f6f5f0;border:1px solid #e5e5e0;border-radius:8px;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.75;overflow-x:auto;color:#1a1a1a;white-space:pre}
+.empty{color:#bbb;font-style:italic;font-family:'JetBrains Mono',monospace;font-size:12px;padding:12px 14px;background:#f6f5f0;border:1px solid #e5e5e0;border-radius:8px}
+.note{font-size:12px;color:#888;margin-top:8px;padding-left:2px}
+.status-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.status-pill{font-size:11px;font-family:'JetBrains Mono',monospace;padding:2px 8px;border-radius:4px;background:#f0f0ea;color:#555;border:1px solid #e0e0d8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-title">API 레퍼런스</div>
+  <div class="page-sub">부동산 AI 경매 배틀 · 심판 서버</div>
+  <div class="base-url">Base URL: http://[심판서버IP]:5001</div>
+
+  <div class="section-label">스텝 전용 — 대시보드 버튼이 자동 호출</div>
+
+  <!-- POST /init -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge post">POST</span>
+      <span class="api-path">/init</span>
+      <span class="who who-step">스텝</span>
+      <span class="api-desc">게임 초기화 · 팀컬러 랜덤 배정</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request Body</div>
+        <pre>{"teams": [
+  "1팀","2팀","3팀",
+  "4팀","5팀","6팀",
+  "7팀","8팀","9팀"
+]}</pre>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response</div>
+        <pre>{"ok": true,
+ "teams": [
+   {"id":"1","name":"1팀",
+    "color":{
+      "name":"곧죽어도강남",
+      "emoji":"👑",
+      "desc":"강남/서초/송파 +2%"
+    }},
+   ...
+ ],
+ "golden_keys": [...]}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST /next_phase -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge post">POST</span>
+      <span class="api-path">/next_phase</span>
+      <span class="who who-step">스텝</span>
+      <span class="api-desc">다음 Phase 시작 · 황금열쇠 적용</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request Body</div>
+        <div class="empty">(없음)</div>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response</div>
+        <pre>{"ok": true,
+ "phase": 2,
+ "golden_key": {
+   "name": "기준금리 인하",
+   "desc": "모든 아파트 +2%, 대형 +1%",
+   "emoji": "📉",
+   "color": "eg"
+ },
+ "active_dev_bonus": false}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET /get_building -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge get">GET</span>
+      <span class="api-path">/get_building</span>
+      <span class="who who-step">스텝</span>
+      <span class="api-desc">다음 매물 공개 · 서버 상태를 bidding으로 변경</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request</div>
+        <div class="empty">(없음)</div>
+        <div class="note">* 호출 즉시 서버 status → "bidding"</div>
+        <div class="note">* 봇들이 다음 폴링에서 자동 감지</div>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response</div>
+        <pre>{"ok": true,
+ "phase": 2, "item": 3,
+ "current_month": "2028년 3월",
+ "apt": {
+   "위치": "서울특별시 강남구...",
+   "건물면적": "84.9㎡(25.7평)",
+   "토지면적": "38.35㎡(12평)",
+   "아파트년식": "2019 (7년차)",
+   "감정가": "32억2000만원"
+ },
+ "phase_key": {"name":"기준금리 인하"},
+ "bonus": 10.0}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST /close_bid -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge post">POST</span>
+      <span class="api-path">/close_bid</span>
+      <span class="who who-step">스텝</span>
+      <span class="api-desc">입찰 마감 · 낙찰자 결정 · 점수 계산 · 리스크 카드</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request Body</div>
+        <div class="empty">(없음)</div>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response</div>
+        <pre>{"ok": true,
+ "winner_id": "3",
+ "winner_name": "3팀",
+ "bid": 28.5,
+ "real_price": 31.2,
+ "score": 33.8,
+ "phase_coeff": 1.02,
+ "team_coeff": 1.05,
+ "risk": {
+   "name": "빠른 명도",
+   "emoji": "🚀",
+   "color": "good"
+ },
+ "risk_effect": 0.1,
+ "all_bids": {
+   "1":22.0,"2":19.5,"3":28.5,...
+ }}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST /phase_end -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge post">POST</span>
+      <span class="api-path">/phase_end</span>
+      <span class="who who-step">스텝</span>
+      <span class="api-desc">Phase 종료 · 순위 반환</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request Body</div>
+        <div class="empty">(없음)</div>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response</div>
+        <pre>{"ok": true,
+ "phase": 2,
+ "status": "phase_end",
+ "ranking": [
+   {"rank":1,"name":"3팀",
+    "score":68.4,"cash":22.1},
+   {"rank":2,"name":"7팀",
+    "score":55.1,"cash":31.0},
+   ...
+ ]}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">봇 전용 — 팀봇이 자동 호출</div>
+
+  <!-- GET /bot/status -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge get">GET</span>
+      <span class="api-path">/bot/status</span>
+      <span class="who who-bot">봇</span>
+      <span class="api-desc">0.5초마다 폴링 · 게임 상태 + 매물 + 전체 팀 현황</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request</div>
+        <div class="empty">(없음)</div>
+        <div class="note" style="margin-top:10px">status 값 종류</div>
+        <div class="status-row">
+          <span class="status-pill">lobby</span>
+          <span class="status-pill">phase_start</span>
+          <span class="status-pill">bidding</span>
+          <span class="status-pill">item_result</span>
+          <span class="status-pill">phase_end</span>
+          <span class="status-pill">finished</span>
+        </div>
+        <div class="note" style="margin-top:8px">* "bidding" 감지 시 put_bid 호출</div>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response</div>
+        <pre>{"status": "bidding",
+ "phase": 2, "item": 3,
+ "current_month": "2028년 3월",
+ "current_apt": {
+   "위치": "서울특별시 강남구...",
+   "건물면적": "84.9㎡(25.7평)",
+   "감정가": "32억2000만원"
+ },
+ "phase_key": {
+   "name": "기준금리 인하",
+   "desc": "모든 아파트 +2%"
+ },
+ "active_dev_bonus": false,
+ "current_bids": {"2":19.5},
+ "teams": {
+   "1": {"cash":32.1,"score":45.2,
+         "props_count":3},
+   "2": {"cash":18.5,"score":67.3,
+         "props_count":5},
+   ...
+ }}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST /put_bid -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge post">POST</span>
+      <span class="api-path">/put_bid</span>
+      <span class="who who-bot">봇</span>
+      <span class="api-desc">입찰가 제출 · bidding 상태일 때만 유효</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request Body</div>
+        <pre>{"team_id": "1",
+ "price": 28.5}</pre>
+        <div class="note">* price 단위: 억원</div>
+        <div class="note">* 현금 초과 시 오류 반환</div>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response (성공 / 실패)</div>
+        <pre>{"ok": true,
+ "team": "1팀",
+ "bid": 28.5,
+ "cash": 21.5}
+
+{"ok": false,
+ "msg": "자금 부족 (보유: 20.0억)"}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET /bot/my_status -->
+  <div class="api-card">
+    <div class="api-header">
+      <span class="badge get">GET</span>
+      <span class="api-path">/bot/my_status/{team_id}</span>
+      <span class="who who-bot">봇</span>
+      <span class="api-desc">내 팀 상세 정보 · 팀컬러 · 보유 아파트 · 점수 계수</span>
+    </div>
+    <div class="api-body">
+      <div class="api-section">
+        <div class="sec-label">Request</div>
+        <pre>GET /bot/my_status/1</pre>
+      </div>
+      <div class="api-section">
+        <div class="sec-label">Response</div>
+        <pre>{"ok": true,
+ "id": "1", "name": "1팀",
+ "color": {
+   "name": "곧죽어도강남",
+   "emoji": "👑",
+   "desc": "강남/서초/송파 +2%"
+ },
+ "cash": 32.1,
+ "score": 45.2,
+ "last_rent": 0.119,
+ "props": [
+   {"apt_name":"강남구 은마아파트",
+    "bid_price":28.5,
+    "real_price":31.2,
+    "phase_coeff":1.02,
+    "team_coeff":1.05,
+    "score":32.1,
+    "monthly_rent":0.119,
+    "total_rent_earned":1.43}
+ ],
+ "history": [0,12.4,28.1,45.2]}</pre>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
